@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>English Practice Lab — v5.5.1 (Crash‑Proof)</title>
+<style>
+:root{--bg:#0c1226;--ink:#e8ecf7;--muted:#a5b0c9;--ok:#22c55e;--bad:#ef4444;--accent:#7c3aed;--acc2:#06b6d4;--card:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;color:var(--ink);background:radial-gradient(1200px 600px at 20% -10%,#1d2653 0%,var(--bg) 62%)}
+header{padding:18px 14px;text-align:center}
+h1{margin:0 0 6px;font-size:1.55rem}
+.sub{color:var(--muted)}
+.wrap{max-width:1200px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 340px;gap:16px}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px;margin-bottom:16px}
+.btn{border:1px solid rgba(255,255,255,.15);padding:10px 14px;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.btn.primary{background:linear-gradient(180deg,rgba(124,58,237,.25),rgba(6,182,212,.12));border-color:rgba(124,58,237,.55)}
+.btn.ok{background:linear-gradient(180deg,rgba(34,197,94,.2),rgba(34,197,94,.08));border-color:rgba(34,197,94,.55)}
+.select{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:var(--ink)}
+.q{padding:12px;border-radius:12px;border:1px dashed rgba(255,255,255,.15);margin:8px 0 12px}
+.choices{display:grid;gap:8px;margin-top:10px}
+.choice{border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:10px;cursor:pointer}
+.choice.correct{border-color:var(--ok);background:rgba(34,197,94,.15)}
+.choice.wrong{border-color:var(--bad);background:rgba(239,68,68,.15)}
+input[type="text"]{width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:var(--ink)}
+.scorebar{height:10px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+.scorefill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--acc2));transition:width .3s}
+.muted{color:var(--muted)}
+.right{color:var(--ok)} .wrong{color:var(--bad)}
+.why{margin-top:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.03);display:none}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.2);color:var(--muted);font-size:.82rem}
+.hl{border-bottom:1px dashed rgba(255,255,255,.45);cursor:help}
+.side{position:sticky;top:12px;align-self:start}
+.token{display:flex;align-items:center;gap:8px;margin:6px 0 0 0;padding:6px 9px;border:1px solid rgba(255,255,255,.2);border-radius:10px;cursor:pointer;background:rgba(255,255,255,.03)}
+.token .speak{margin-left:auto;cursor:pointer;border:1px solid rgba(255,255,255,.25);padding:2px 6px;border-radius:6px}
+.tooltip{position:fixed;z-index:50;background:#111827;color:#e5e7eb;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:10px;width:280px;display:none;box-shadow:0 12px 30px rgba(0,0,0,.3);pointer-events:none}
+.tooltip h4{margin:0 0 6px;font-size:1rem}
+.hidden{display:none !important}
+.badge{display:inline-block;padding:3px 8px;border-radius:999px;background:rgba(124,58,237,.2);border:1px solid rgba(124,58,237,.5);color:#d9d6ff;font-size:.75rem}
+hr{border:0;height:1px;background:rgba(255,255,255,.1);margin:8px 0 12px}
+.wordbank{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.bankitem{padding:4px 8px;border:1px solid rgba(255,255,255,.2);border-radius:999px;font-size:.9rem;color:#cde0ff}
+#err{position:fixed;bottom:12px;left:12px;right:12px;background:#2a0f18;color:#ffdfe5;border:1px solid #ff4d6d;border-radius:10px;padding:10px;display:none;z-index:60}
+#err pre{white-space:pre-wrap;margin:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>English Practice Lab — v5.5.1</h1>
+  <div class="sub">Vocabulary & Grammar • Easy / Medium / Hard / Champion • Random Bank</div>
+</header>
+
+<div class="wrap">
+  <main>
+    <div class="card" id="menu">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <label>Input
+          <select id="hoverMode" class="select">
+            <option value="auto" selected>Auto (hover PC / tap mobile)</option>
+            <option value="hover">Hover only</option>
+            <option value="tap">Tap only</option>
+          </select>
+        </label>
+        <label>Translate
+          <select id="tl" class="select">
+            <option value="off">Off</option>
+            <option value="ar">Arabic</option>
+            <option value="es">Spanish</option>
+            <option value="ru">Russian</option>
+          </select>
+        </label>
+      </div>
+      <hr/>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <label>Level
+          <select id="level" class="select">
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+            <option value="champion" disabled>Champion (locked)</option>
+          </select>
+        </label>
+        <label>Section
+          <select id="section" class="select">
+            <option value="vocab">Vocabulary</option>
+            <option value="grammar">Grammar</option>
+          </select>
+        </label>
+        <button class="btn primary" id="startBtn">Start</button>
+        <button class="btn" id="finishBtn">Finish & Review</button>
+      </div>
+      <hr/>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="badge">Or Random Bank (200)</div>
+        <button class="btn ok" id="randomBtn">Start Random Bank</button>
+      </div>
+      <div id="hardState" class="muted" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card hidden" id="hud">
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="badge" id="hudLabel">Session</div>
+        <button class="btn" id="homeBtn">⬅ Home</button>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <div class="scorebar" style="width:240px"><div id="scoreFill" class="scorefill"></div></div>
+          <div id="scoreTxt" style="min-width:70px; text-align:right">0 / 0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="quiz"><div class="muted">Choose a level/section or start the Random Bank.</div></div>
+
+    <div class="card hidden" id="reviewCard">
+      <h2>Review</h2>
+      <div id="reviewList"></div>
+      <div id="compliment" style="margin-top:10px; font-weight:bold"></div>
+    </div>
+  </main>
+
+  <aside class="side">
+    <div class="card">
+      <h3>Vocabulary • Tap/Hover to translate • US 🔊</h3>
+      <div id="vocabList"></div>
+    </div>
+  </aside>
+</div>
+
+<div id="tip" class="tooltip"></div>
+<div id="err"><b>Script error:</b><pre id="errLog"></pre></div>
+
+<script>
+(function(){
+  var errBox=document.getElementById('err'); var errLog=document.getElementById('errLog');
+  function showErr(s){ try{ errBox.style.display='block'; errLog.textContent += s + "\n"; }catch(e){} }
+  window.onerror=function(msg,src,line,col){ showErr("window.onerror: "+msg+" @"+line+":"+col); };
+  window.addEventListener('error',function(e){ showErr("error event: "+(e.message||e.type)+" src="+(e.filename||"inline")); },true);
+
+  var DICT={
+    "anxiety":{ar:"قلق", es:"ansiedad", ru:"тревога", def:"a feeling of worry or nervousness"},
+    "at risk":{ar:"معرّض للخطر", es:"en riesgo", ru:"в группе риска", def:"likely to experience harm or loss"},
+    "burnout":{ar:"احتراق وظيفي", es:"agotamiento", ru:"эмоциональное выгорание", def:"exhaustion caused by prolonged stress"},
+    "call in sick":{ar:"يبلّغ بالمرض", es:"reportarse enfermo", ru:"взять больничный", def:"report absence due to illness"},
+    "come down with":{ar:"يُصاب بـ", es:"contraer (una enfermedad)", ru:"свалиться с (болезнью)", def:"become ill with (a disease)"},
+    "cope with":{ar:"يتعامل مع", es:"lidiar con", ru:"справляться с", def:"manage a difficult situation"},
+    "depression":{ar:"اكتئاب", es:"depresión", ru:"депрессия", def:"a medical condition causing long-term sadness"},
+    "feel sorry for yourself":{ar:"تشفق على نفسك", es:"autocompadecerte", ru:"жалеть себя", def:"self-pity; focusing on one's misfortune"},
+    "get over":{ar:"يتعافى من", es:"superar", ru:"пережить/побороть", def:"recover from something difficult"},
+    "symptom":{ar:"عارض", es:"síntoma", ru:"симптом", def:"a sign that indicates illness"},
+    "stay in shape":{ar:"يحافظ على لياقته", es:"mantenerse en forma", ru:"быть в форме", def:"keep physically fit"},
+    "take a nap":{ar:"يغفو", es:"tomar una siesta", ru:"вздремнуть", def:"sleep for a short time"},
+    "in-depth":{ar:"متعمّق", es:"en profundidad", ru:"углублённый", def:"thorough and detailed"},
+    "make the headlines":{ar:"يتصدر العناوين", es:"salir en los titulares", ru:"попасть в заголовки", def:"become the main news story"},
+    "objective":{ar:"موضوعي", es:"objetivo", ru:"объективный", def:"based on facts, not feelings"},
+    "report":{ar:"يبلغ؛ تقرير", es:"informar; informe", ru:"сообщать; отчёт", def:"give an account or describe; a written account"},
+    "sensational":{ar:"إثاري/مبالغ", es:"sensacionalista", ru:"сенсационный", def:"exaggerated to provoke interest"},
+    "skim over":{ar:"يتصفح بسرعة", es:"ojear por encima", ru:"пробежать глазами", def:"read quickly for the gist"},
+    "tabloid":{ar:"صحيفة شعبية", es:"tabloide", ru:"таблоид", def:"popular newspaper focused on gossip"},
+    "the press":{ar:"الصحافة", es:"la prensa", ru:"пресса", def:"news media and journalists"},
+    "top story":{ar:"الخبر الأبرز", es:"noticia principal", ru:"главная новость", def:"the main news item"},
+    "headline":{ar:"عنوان رئيسي", es:"titular", ru:"заголовок", def:"the title of a news article"}
+  };
+
+  var SIZES={easy:{vocab:30,grammar:30},medium:{vocab:35,grammar:35},hard:{vocab:40,grammar:40},champion:{vocab:50,grammar:50},random:{mix:200}};
+  var COMPLIMENTS={easy:["Great start!","Nice work — keep going!","Well done, warming up!","Clean sweep! You nailed Easy"],medium:["Excellent!","You are getting sharp","Rock solid performance","Medium mastered"],hard:["Outstanding!","You think like a pro","Incredible mastery!","Hard? You crushed it"],champion:["Legendary!","You outperformed even teachers","Champion spirit!","Flawless victory"],random:["Versatile!","Handled the unknown like a champ","Sharp instincts!","Random mastery unlocked"]};
+
+  var audioCtx; try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ audioCtx=null; }
+  function tone(ok){ if(!audioCtx) return; try{ var o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=0.12;o.type='sine';o.frequency.value= ok?880:260;g.gain.setValueAtTime(0.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.22,audioCtx.currentTime+0.01);g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+t);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+t);}catch(e){} }
+
+  var tip=document.getElementById('tip');
+  function showTipSmart(x,y,word,meaning){
+    try{
+      var tl=document.getElementById('tl').value; if(tl==='off') return;
+      tip.innerHTML='<h4>'+word+'</h4><div class="muted">'+meaning+'</div>'; tip.style.display='block';
+      var rect=tip.getBoundingClientRect(); var left=x+14, top=y+14, vw=innerWidth, vh=innerHeight;
+      if(left+rect.width+12>vw) left=x-rect.width-14; if(top+rect.height+12>vh) top=y-rect.height-14; if(left<6) left=6; if(top<6) top=6;
+      tip.style.left=left+'px'; tip.style.top=top+'px';
+    }catch(e){ showErr('tooltip: '+(e.message||e)); }
+  }
+  function hideTip(){ try{ tip.style.display='none'; }catch(e){} }
+
+  function isTouch(){ return (window.matchMedia&&window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window); }
+  function getInputMode(){ var sel=document.getElementById('hoverMode').value; if(sel!=='auto') return sel; return isTouch()? 'tap':'hover'; }
+
+  var vocabList=document.getElementById('vocabList');
+  function renderVocabList(){
+    try{
+      vocabList.innerHTML=''; var words=Object.keys(DICT).sort();
+      for(var i=0;i<words.length;i++){
+        (function(w){
+          var row=document.createElement('div'); row.className='token';
+          var label=document.createElement('span'); label.textContent=w;
+          var speak=document.createElement('span'); speak.className='speak'; speak.textContent='🔊';
+          speak.onclick=function(e){ e.stopPropagation(); speakUS(w); };
+          var handler=function(e){ if(getInputMode()==='hover' || getInputMode()==='tap'){ showTipSmart(e.clientX,e.clientY,w,translate(w)); } };
+          row.onmouseenter=handler; row.onmousemove=handler; row.onmouseleave=hideTip; row.onclick=handler;
+          row.appendChild(label); row.appendChild(speak); vocabList.appendChild(row);
+        })(words[i]);
+      }
+    }catch(e){ showErr('renderVocabList: '+(e.message||e)); }
+  }
+  function speakUS(text){ try{ var u=new SpeechSynthesisUtterance(text); u.lang='en-US'; var vs=speechSynthesis.getVoices(); var us=null; for(var i=0;i<vs.length;i++){ if(/en[-_]US/i.test(vs[i].lang)){ us=vs[i]; break; } } if(us) u.voice=us; speechSynthesis.speak(u);}catch(e){} }
+  function translate(k){ var tl=document.getElementById('tl').value; var rec=DICT[k]; if(!rec) return '(not in dictionary)'; if(tl==='off') return '(translation off)'; return rec[tl] || '(no entry)'; }
+
+  function choice(a){ return a[Math.floor(Math.random()*a.length)]; }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function strip(html){ var d=document.createElement('div'); d.innerHTML=html; return d.textContent||html; }
+
+  function attachHL(card){
+    try{
+      var mode=getInputMode(); var nodes=card.querySelectorAll('.hl');
+      for(var i=0;i<nodes.length;i++){
+        (function(node){
+          var word=node.textContent.toLowerCase();
+          var handler=function(e){ if(!DICT[word]) return; showTipSmart(e.clientX,e.clientY,word,translate(word)); };
+          if(mode==='hover'){ node.onmouseenter=handler; node.onmousemove=handler; node.onmouseleave=hideTip; }
+          if(mode==='tap'){ node.onclick=handler; }
+        })(nodes[i]);
+      }
+    }catch(e){ showErr('attachHL: '+(e.message||e)); }
+  }
+
+  function contextFor(w){
+    var C={"anxiety":"Before the exam, his hands shook from ____.","at risk":"Without helmets, cyclists are ____ of head injuries.","burnout":"After months of overtime, she felt complete ____.","call in sick":"He decided to ____ and rest at home today.","come down with":"I think I have ____ a cold after the trip.","cope with":"She learned to ____ pressure using breathing exercises.","depression":"A doctor can help treat clinical ____.","feel sorry for yourself":"Instead of ____, try focusing on solutions.","get over":"It took months to ____ the breakup.","symptom":"A sore throat can be a ____ of flu.","stay in shape":"Swimming helps me ____ without hurting my knees.","take a nap":"I might ____ after lunch to recharge.","in-depth":"The researcher published an ____ review of the topic.","make the headlines":"Small local events rarely ____ nationally.","objective":"Good reporting should be ____ and balanced.","report":"Journalists should ____ what they verify, not rumors.","sensational":"Avoid ____ claims that exaggerate the facts.","skim over":"I only had time to ____ the report.","tabloid":"A ____ often focuses on celebrity gossip.","the press":"The decision was criticized by ____ for lack of detail.","top story":"The rescue became the ____ for a week.","headline":"Editors changed the ____ to attract attention."};
+    return C[w]||"Use ____ here.";
+  }
+  function paraphraseFor(w){
+    var P={"make the headlines":{q:"Choose the best paraphrase of 'make the headlines'.",a:"become the main news story",c:["become the main news story","be disproved publicly","be ignored by every outlet"],why:"Idiom meaning top news."},"skim over":{q:"'I skimmed over the article.' ≈",a:"I read it quickly for the gist.",c:["I read it quickly for the gist.","I studied every detail carefully.","I refused to read it."],why:"skim = read quickly."},"objective":{q:"Pick the closest paraphrase to 'objective analysis'.",a:"fact-based and unbiased examination",c:["fact-based and unbiased examination","wildly emotional reaction","entertaining exaggeration"],why:"objective = unbiased."},"sensational":{q:"Paraphrase 'sensational headline'.",a:"exaggerated to provoke interest",c:["exaggerated to provoke interest","precisely technical","calm and neutral"],why:"sensational = exaggerated."},"burnout":{q:"Paraphrase 'She is facing burnout'.",a:"She is exhausted from long-term stress.",c:["She is exhausted from long-term stress.","She is mildly amused.","She is slightly hungry."],why:"burnout = long-term exhaustion."}};
+    return P[w]||null;
+  }
+  function synonymFor(w){
+    var S={"anxiety":{a:"worry",c:["worry","joy","relaxation"],why:"anxiety ≈ worry."},"objective":{a:"unbiased",c:["unbiased","subjective","sensational"],why:"objective ≈ unbiased."},"symptom":{a:"sign",c:["sign","cure","workout"],why:"symptom ≈ sign."},"depression":{a:"clinical sadness",c:["clinical sadness","celebration","motivation"],why:"depression = medical condition."},"get over":{a:"recover from",c:["recover from","repeat","celebrate"],why:"phrasal meaning."}};
+    return S[w]||null;
+  }
+  function createWordBank(target, words){
+    var candidates=[]; for(var i=0;i<words.length;i++){ if(words[i]!==target) candidates.push(words[i]); }
+    candidates.sort(function(a,b){ return Math.abs(a.length-target.length)-Math.abs(b.length-target.length); });
+    var out=[target]; if(candidates[0]) out.push(candidates[0]); if(candidates[1]) out.push(candidates[1]); if(candidates[2]) out.push(candidates[2]);
+    return shuffle(out);
+  }
+  function buildVocabPool(hardMode){
+    var words=Object.keys(DICT); var defs=[]; for(var i=0;i<words.length;i++) defs.push(DICT[words[i]].def);
+    var pool=[];
+    for(var i2=0;i2<words.length;i2++){
+      var w=words[i2], def=DICT[w].def;
+      var distractors=[]; for(var j=0;j<defs.length && distractors.length<3;j++){ var d=defs[j]; if(d!==def) distractors.push(d); }
+      var q1 = hardMode? ("What is the closest meaning of "+w+"?") : ("What is the closest meaning of <span class='hl'>"+w+"</span>?");
+      pool.push({type:"mc", q:q1, correct:def, choices:shuffle([def].concat(distractors)), why:"Definition: '"+w+"' -> "+def, vocab:w});
+      var sentence=contextFor(w); var bank=createWordBank(w, words);
+      pool.push({type:"fill", q:sentence, correct:w, why:"Use '"+w+"' in context.", vocab:w, bank:bank});
+      var p=paraphraseFor(w); if(p) pool.push({type:"mc", q:p.q, correct:p.a, choices:p.c, why:p.why, vocab:w});
+      var s=synonymFor(w); if(s) pool.push({type:"mc", q:s.q, correct:s.a, choices:s.c, why:s.why, vocab:w});
+    }
+    return pool;
+  }
+  function buildGrammarPool(){
+    var pool=[];
+    var MC=[
+      ["If you heat water to 100°C, it ____.","boils",["boils","would boil","boiled"],"Zero conditional: general truth."],
+      ["If plants do not get enough water, they ____.","die",["die","would die","died"],"Zero conditional."],
+      ["If it rains later, we ____ the picnic.","will cancel",["will cancel","would cancel","cancelled"],"First conditional."],
+      ["If you study tonight, you ____ better tomorrow.","will perform",["will perform","would perform","performed"],"First conditional."],
+      ["If I ____ more patient, I would feel less stressed.","were",["were","was","had been"],"Second conditional (unreal present)."],
+      ["If she knew his number, she ____ him.","would call",["would call","will call","called"],"Second conditional."],
+      ["If she had left earlier, she ____ the first train.","would have caught",["would have caught","would catch","will catch"],"Third conditional (past regret)."],
+      ["If they had checked the figures, they ____ the error.","would have found",["would have found","will find","would find"],"Third conditional."],
+      ["I wish I ____ more confident today.","were",["were","was","had been"],"Wish about present uses past."],
+      ["If only I ____ earlier; I would not have been late.","had left",["had left","left","would leave"],"If only + past perfect."],
+      ["Important steps are ____ now.","being taken",["being taken","taken","to take"],"Present continuous passive."],
+      ["It is ____ that the plan will change.","said",["said","saying","to say"],"Impersonal reporting passive."],
+      ["The committee is thought ____ a decision already.","to have made",["to have made","to make","having made"],"Perfect infinitive after reporting passive."],
+      ["Three men have ____ arrested.","been",["been","being","be"],"Present perfect passive (have been + V3)."],
+      ["The more you practise, the ____ you improve.","better",["better","best","good"],"Comparative form."],
+      ["The less time we have, the ____ we must decide.","quicker",["quicker","more quick","quickly"],"Comparative adjective."],
+      ["The more carefully you read, the ____ likely you are to spot bias.","more",["more","most","much"],"Comparative adverb."],
+      ["Choose the correct sentence.","The less time we have, the quicker we must decide.",["The less time we have, the quicker we must decide.","The fewer time we have, the quicker we must decide.","The lesser time we have, the more quick we decide."],"Use less with uncountable 'time'; comparative 'quicker'."],
+      ["Choose the correct passive.","The stadium is expected to open in July.",["The stadium is expected to open in July.","The stadium expected to open in July.","The stadium was expect open in July."],"be + expected + to + base."]
+    ];
+    for(var i=0;i<MC.length;i++){ var x=MC[i]; pool.push({type:"mc", q:x[0], correct:x[1], choices:x[2], why:x[3]}); }
+    var FILL=[
+      ["Complete: The plan is ____ to be risky. (reporting passive)","said"],
+      ["Complete: The best proposals are going to ____ discussed. (future passive)","be"],
+      ["Change to passive: 'People expect the bridge to open.' -> The bridge is expected to ____ .","open"],
+      ["Write one word: If he ____ harder, he would have passed.","had studied"]
+    ];
+    for(var j=0;j<FILL.length;j++){ var y=FILL[j]; pool.push({type:"fill", q:y[0], correct:y[1], why:"Mind the tense and form."}); }
+    return pool;
+  }
+
+  var quiz=document.getElementById('quiz'); var reviewCard=document.getElementById('reviewCard'); var hud=document.getElementById('hud'); var hudLabel=document.getElementById('hudLabel'); var hardState=document.getElementById('hardState');
+  var total=0, correct=0, answers=[], currentSession=null;
+  function updateScore(){ try{ document.getElementById('scoreTxt').textContent=correct+' / '+total; document.getElementById('scoreFill').style.width= total? (100*correct/total)+'%':'0%'; }catch(e){} }
+  function makeWordBankDiv(list){ var box=document.createElement('div'); box.className='wordbank'; for(var i=0;i<list.length;i++){ var s=document.createElement('span'); s.className='bankitem'; s.textContent=list[i]; box.appendChild(s);} return box; }
+
+  function renderQuestions(items,label){
+    try{
+      quiz.innerHTML=''; hud.classList.remove('hidden'); hudLabel.textContent=label;
+      total=0; correct=0; answers=[]; updateScore();
+      if(!items || !items.length){ quiz.innerHTML = "<div class='muted'>No questions available.</div>"; return; }
+      for(var idx=0; idx<items.length; idx++){
+        (function(){
+          var it=items[idx] || {}; 
+          if(!it || !it.type){ return; }
+          var card=document.createElement('div'); card.className='q';
+          var rawQ=(typeof it.q==="string")? it.q : (it.q!=null? String(it.q): "(no question text)");
+          var qText=rawQ;
+          if(currentSession && (currentSession.level==='hard' || currentSession.level==='champion')){
+            qText=qText.replace(/class=['"]hl['"]/g,'');
+          }
+          card.innerHTML='<div><strong>'+(idx+1)+'.</strong> '+qText+'</div>';
+          if(it.type==='mc'){
+            var ch=document.createElement('div'); ch.className='choices';
+            var opts=(it.choices&&it.choices.slice)? shuffle(it.choices.slice()):[];
+            for(var k=0;k<opts.length;k++){
+              (function(opt){
+                var d=document.createElement('div'); d.className='choice'; d.textContent=opt;
+                d.onclick=function(){
+                  if(ch.classList.contains('done')) return; ch.classList.add('done');
+                  var ok=(opt===it.correct);
+                  if(ok){ d.classList.add('correct'); } else { d.classList.add('wrong'); var kids=ch.children; for(var m=0;m<kids.length;m++){ if(kids[m].textContent===String(it.correct)) kids[m].classList.add('correct'); } }
+                  answers.push({q:strip(rawQ), your:opt, corr:String(it.correct||''), why:String(it.why||''), ok:ok});
+                  total++; if(ok) correct++; tone(ok); updateScore();
+                };
+                ch.appendChild(d);
+              })(opts[k]);
+            }
+            card.appendChild(ch);
+          } else if(it.type==='fill'){
+            var inp=document.createElement('input'); inp.type='text'; inp.placeholder='type the exact word/phrase';
+            inp.onchange=function(){
+              if(inp.dataset.done) return; inp.dataset.done='1';
+              var val=inp.value.trim(); var ok=(val.toLowerCase()===String(it.correct||'').toLowerCase());
+              inp.style.borderColor= ok? 'var(--ok)':'var(--bad)';
+              answers.push({q:strip(rawQ), your: val||'(blank)', corr:String(it.correct||''), why:String(it.why||''), ok: ok});
+              total++; if(ok) correct++; tone(ok); updateScore();
+            };
+            card.appendChild(inp);
+            if(currentSession && currentSession.level!=='champion' && it.bank && it.bank.length){ card.appendChild(makeWordBankDiv(it.bank)); }
+          } else { return; }
+          var wb=document.createElement('button'); wb.className='btn'; wb.textContent='Why?';
+          var box=document.createElement('div'); box.className='why'; box.textContent=String(it.why||'(no explanation)');
+          wb.onclick=function(){ box.style.display=(box.style.display==='none'||!box.style.display)?'block':'none'; };
+          card.appendChild(wb); card.appendChild(box);
+          attachHL(card); quiz.appendChild(card);
+        })();
+      }
+    }catch(e){ showErr('renderQuestions: '+(e.message||e)); }
+  }
+
+  function assembleVocab(level){
+    var hardMode=(level==='hard'||level==='champion'); var pool=buildVocabPool(hardMode); var need=SIZES[level].vocab; var items=[];
+    for(var i=0;i<need;i++){
+      var base=pool[i % pool.length] || {}; var clone=JSON.parse(JSON.stringify(base));
+      if(hardMode && clone.type==='mc'){
+        var near=String(clone.correct||'').replace(/(ing)$/,'ion').replace(/(ion)$/,'ing');
+        var set=(clone.choices||[]).slice(); if(set.indexOf(near)===-1) set.push(near);
+        clone.choices=shuffle(set).slice(0,4);
+      }
+      if(level==='champion' && clone.type==='fill'){ delete clone.bank; }
+      if(clone.type==='mc' && clone.correct && clone.choices && clone.choices.length>=2){ items.push(clone); }
+      else if(clone.type==='fill' && clone.correct){ items.push(clone); }
+    }
+    return items;
+  }
+  function assembleGrammar(level){
+    var pool=buildGrammarPool(); var need=SIZES[level].grammar; var items=[];
+    for(var i=0;i<need;i++){
+      var base=pool[i % pool.length] || {}; var clone=JSON.parse(JSON.stringify(base));
+      if((level==='hard'||level==='champion') && clone.type==='mc'){
+        var tweak=String(clone.correct||'').replace(/(ed|s)$/,'').replace(/(be|been)/,'being');
+        var set=(clone.choices||[]).slice(); if(set.indexOf(tweak)===-1) set.push(tweak);
+        clone.choices=shuffle(set).slice(0,4);
+      }
+      if(clone.type==='mc' && clone.correct && clone.choices && clone.choices.length>=2){ items.push(clone); }
+      else if(clone.type==='fill' && clone.correct){ items.push(clone); }
+    }
+    return items;
+  }
+
+  function start(){ try{ var level=document.getElementById('level').value; var section=document.getElementById('section').value; currentSession={mode:'level',level:level,section:section}; var label=level.toUpperCase()+' • '+section.toUpperCase(); var items=(section==='vocab')? assembleVocab(level) : assembleGrammar(level); renderQuestions(items,label); document.getElementById('menu').classList.add('hidden'); reviewCard.classList.add('hidden'); }catch(e){ showErr('start: '+(e.message||e)); } }
+  function startRandom(){ try{ currentSession={mode:'random'}; var items=shuffle(assembleVocab('champion').concat(assembleGrammar('champion'))).slice(0,SIZES.random.mix); renderQuestions(items,'RANDOM • MIXED (200)'); document.getElementById('menu').classList.add('hidden'); reviewCard.classList.add('hidden'); }catch(e){ showErr('startRandom: '+(e.message||e)); } }
+  function goHome(){ try{ document.getElementById('menu').classList.remove('hidden'); hud.classList.add('hidden'); reviewCard.classList.add('hidden'); quiz.innerHTML='<div class="muted">Choose a level/section or start the Random Bank.</div>'; }catch(e){} }
+  function finishAndReview(){ try{ var list=document.getElementById('reviewList'); list.innerHTML=''; reviewCard.classList.remove('hidden'); if(answers.length===0){ list.innerHTML='<div class="muted">No answers yet.</div>'; return; } for(var i=0;i<answers.length;i++){ var r=answers[i]; var box=document.createElement('div'); box.className='q'; box.innerHTML='<strong>'+(i+1)+'.</strong> '+r.q+'<div>Your: <span class="'+(r.ok?'right':'wrong')+'">'+escapeHTML(r.your||'')+'</span></div><div>Correct: <span class="right">'+escapeHTML(r.corr||'')+'</span></div><div class="why" style="display:block"><b>Reason:</b> <span class="muted">'+(r.why||'')+'</span></div>'; list.appendChild(box);} var comp=document.getElementById('compliment'); comp.textContent=''; if(total>0 && correct===total){ var kind=currentSession && (currentSession.mode==='random'?'random':currentSession.level); comp.textContent=choice(COMPLIMENTS[kind]||COMPLIMENTS.easy);} if(currentSession && currentSession.level==='hard'){ localStorage.setItem('completedHard','1'); unlockChampion(); } document.getElementById('menu').classList.remove('hidden'); }catch(e){ showErr('finishAndReview: '+(e.message||e)); } }
+  function unlockChampion(){ try{ var opt=document.querySelector('#level option[value="champion"]'); if(localStorage.getItem('completedHard')==='1'){ opt.disabled=false; hardState.textContent='Hard: completed — Champion unlocked'; } else { hardState.textContent='Hard: not completed yet'; } }catch(e){} }
+  function escapeHTML(s){ return (s+'').replace(/[&<>"]/g,function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]; }); }
+
+  function bindUI(){ document.getElementById('startBtn').onclick=start; document.getElementById('randomBtn').onclick=startRandom; document.getElementById('finishBtn').onclick=finishAndReview; document.getElementById('homeBtn').onclick=goHome; }
+  function init(){ try{ renderVocabList(); unlockChampion(); bindUI(); window.addEventListener('scroll',hideTip,{passive:true}); }catch(e){ showErr('init: '+(e.message||e)); } }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>
